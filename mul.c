@@ -22,6 +22,53 @@ int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N]);
 char mul_submit_desc[] = "Multiply submission";
 void mul_submit(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
+    int v0, v1, v2, v3, v4, v5, v6, v7, a;
+    /* Eight adjacent outputs reuse one B cache line. The k tile keeps
+     * B resident across output rows; C holds partial sums between tiles. */
+    if (N % 8 == 0) {
+        for (int j=0; j<N; j+=8)
+            for (int kk=0; kk<M; kk+=8)
+                for (int i=0; i<N; ++i) {
+                    if (kk == 0) {
+                        v0=v1=v2=v3=v4=v5=v6=v7=0;
+                    } else {
+                        v0=C[i][j+0];
+                        v1=C[i][j+1];
+                        v2=C[i][j+2];
+                        v3=C[i][j+3];
+                        v4=C[i][j+4];
+                        v5=C[i][j+5];
+                        v6=C[i][j+6];
+                        v7=C[i][j+7];
+                    }
+                    for (int k=kk; k<kk+8 && k<M; ++k) {
+                        a=A[i][k];
+                        v0+=a*B[k][j+0];
+                        v1+=a*B[k][j+1];
+                        v2+=a*B[k][j+2];
+                        v3+=a*B[k][j+3];
+                        v4+=a*B[k][j+4];
+                        v5+=a*B[k][j+5];
+                        v6+=a*B[k][j+6];
+                        v7+=a*B[k][j+7];
+                    }
+                    C[i][j+0]=v0;
+                    C[i][j+1]=v1;
+                    C[i][j+2]=v2;
+                    C[i][j+3]=v3;
+                    C[i][j+4]=v4;
+                    C[i][j+5]=v5;
+                    C[i][j+6]=v6;
+                    C[i][j+7]=v7;
+                }
+    } else {
+        for (int i=0; i<N; ++i)
+            for (int j=0; j<N; ++j) {
+                v0=0;
+                for (int k=0; k<M; ++k) v0+=A[i][k]*B[k][j];
+                C[i][j]=v0;
+            }
+    }
 }
 
 /*

@@ -16,4 +16,3 @@ trace.tmp
 .marker
 __pycache__/
 *.dSYM
-.DS_Store
